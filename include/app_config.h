@@ -30,16 +30,16 @@ constexpr CityZone kWorldCities[] = {{"Nova York", -5 * 60, DstRule::UnitedState
 constexpr float kBatteryDividerRatio = 2.0f;
 
 // Data e hora
-constexpr char kTimezone[] = "<-04>4";  // reserva: Cuiabá/MT, UTC-4 (formato POSIX; Brasília seria "<-03>3")
+constexpr char kTimezone[] = "<-04>4";  // reserva, formato POSIX: Cuiabá "<-04>4", Brasília "<-03>3"
 constexpr char kNtpServer[] = "a.st1.ntp.br";
 
-// Local: usado pelo clima (Open-Meteo).
+// Local: usado pelo clima (Open-Meteo). Mantenha coerente com kTimezone.
 // Com a detecção ligada, cidade, coordenadas e fuso horário vêm do endereço de rede (ipwho.is);
 // os valores deste arquivo valem enquanto a detecção não responde ou se ela estiver desligada.
 constexpr bool kDetectLocation = true;
-constexpr char kCityName[] = "São Paulo";
-constexpr float kLatitude = -23.5505f;
-constexpr float kLongitude = -46.6333f;
+constexpr char kCityName[] = "Cuiabá";
+constexpr float kLatitude = -15.6014f;
+constexpr float kLongitude = -56.0979f;
 
 // Cripto (CoinGecko): a primeira moeda fica em destaque
 struct Coin {

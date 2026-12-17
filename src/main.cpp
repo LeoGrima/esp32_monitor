@@ -75,6 +75,7 @@ void selectActiveScreens() {
     activeScreens[activeScreenCount++] = screen;
     for (Service& service : services) service.enabled |= service.screen == screen;
   }
+  if (activeScreenCount == 0) activeScreens[activeScreenCount++] = ui::Screen::Clock;  // nenhuma tela válida
 }
 
 // Detecta o local e o fuso horário pela rede e refaz a consulta do clima
