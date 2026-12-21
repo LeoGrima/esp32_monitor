@@ -16,7 +16,7 @@ namespace {
 
 constexpr int kWidth = 320;
 constexpr int kHeight = 240;
-constexpr uint8_t kScreenCount = 9;
+constexpr uint8_t kScreenCount = 10;
 
 LGFX_Sprite canvas;
 std::string outputDir;
@@ -69,6 +69,15 @@ int main(int argc, char** argv) {
   state.stocks.items[0] = {"IBOVESPA", 132481, 1.24f, true, true};
   state.stocks.items[1] = {"S&P 500", 6100, 0.84f, true, true};
   state.stocks.items[2] = {"Nasdaq", 20100, -0.31f, true, true};
+  const struct { const char* name; const char* unit; float price, change, low, high; } crops[] = {
+      {"Soja", "R$/sc", 136.25f, -0.23f, 133.15f, 143.00f},
+      {"Milho", "R$/sc", 42.59f, 0.14f, 40.10f, 47.50f},
+      {"Algodão", "R$/@", 143.40f, 0.24f, 142.61f, 146.09f}};
+  for (const auto& crop : crops) {
+    CommodityQuote& quote = state.commodities.items[state.commodities.count++];
+    quote = {crop.name, "", "2026-12-18", crop.price, crop.change, crop.low, crop.high, true};
+    strcpy(quote.unit, crop.unit);
+  }
   state.news.valid = true;
   state.news.index = 1;
   state.news.total = 8;
@@ -102,6 +111,7 @@ int main(int argc, char** argv) {
   save(ui::Screen::Currency, state, "currency");
   save(ui::Screen::Crypto, state, "crypto");
   save(ui::Screen::Stocks, state, "stocks");
+  save(ui::Screen::Commodities, state, "commodities");
   save(ui::Screen::News, state, "news");
   save(ui::Screen::Video, state, "video");
   save(ui::Screen::Clock, state, "clock");
@@ -112,6 +122,7 @@ int main(int argc, char** argv) {
   state.crypto.coins[0].pctChange24h = -5.8f;
   state.stocks.items[0].pctChange = -1.37f;
   state.stocks.items[1].pctChange = -0.92f;
+  state.stocks.items[2].stale = true;
   state.video.thumbnail = nullptr;
   state.now.tm_hour = 10; state.now.tm_min = 9; state.now.tm_mon = 0; state.now.tm_mday = 14; state.now.tm_wday = 3;
   save(ui::Screen::Weather, state, "alt_weather");

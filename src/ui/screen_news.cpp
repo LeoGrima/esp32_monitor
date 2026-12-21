@@ -9,29 +9,30 @@ namespace {
 constexpr int kBadgeHeight = 18;
 constexpr int kHeadlineLineHeight = 30;
 constexpr int kHeadlineMaxLines = 3;
+constexpr char kBadge[] = "MANCHETE";
+constexpr uint32_t kAccent = 0xE5383Bu;
 
 }  // namespace
 
-void drawHeadlineScreen(LovyanGFX& gfx, const NewsData& news, const HeadlineStyle& style) {
-  const uint32_t kAccent = style.accent;
-  fillBackground(gfx, style.backgroundTop, style.backgroundBottom);
+void drawNewsScreen(LovyanGFX& gfx, const NewsData& news, const char* source) {
+  fillBackground(gfx, 0x3A0E14u, 0x140A0Du);
   const int contentWidth = gfx.width() - 2 * kMargin;
 
   gfx.setFont(&fonts().small);
-  const int badgeWidth = gfx.textWidth(style.badge) + 20;
+  const int badgeWidth = gfx.textWidth(kBadge) + 20;
   gfx.fillSmoothRoundRect(kMargin, kMargin - 2, badgeWidth, kBadgeHeight, kBadgeHeight / 2, kAccent);
   gfx.setTextColor(color::kText);
   gfx.setTextDatum(lgfx::middle_center);
-  gfx.drawString(style.badge, kMargin + badgeWidth / 2, kMargin - 2 + kBadgeHeight / 2);
+  gfx.drawString(kBadge, kMargin + badgeWidth / 2, kMargin - 2 + kBadgeHeight / 2);
   gfx.setFont(&fonts().medium);
   gfx.setTextColor(kAccent);
   gfx.setTextDatum(lgfx::middle_left);
-  gfx.drawString(style.source, kMargin + badgeWidth + 8, kMargin - 2 + kBadgeHeight / 2);
+  gfx.drawString(source, kMargin + badgeWidth + 8, kMargin - 2 + kBadgeHeight / 2);
 
   gfx.setTextDatum(lgfx::top_left);
   gfx.setTextColor(color::kText);
   gfx.setFont(&fonts().title);
-  int y = drawWrappedText(gfx, news.valid ? news.headlines[0] : style.emptyMessage, kMargin,
+  int y = drawWrappedText(gfx, news.valid ? news.headlines[0] : "Aguardando notícias", kMargin,
                           kHeaderBottom + 8, contentWidth, kHeadlineLineHeight, kHeadlineMaxLines);
   if (!news.valid) return;
 

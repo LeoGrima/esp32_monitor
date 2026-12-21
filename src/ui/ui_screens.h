@@ -9,16 +9,7 @@
 namespace ui {
 
 enum class Screen : uint8_t {
-  Clock, WorldClock, Weather, Currency, Crypto, Stocks, News, Video, Battery
-};
-
-struct HeadlineStyle {
-  const char* badge;
-  const char* source;
-  const char* emptyMessage;
-  uint32_t accent;
-  uint32_t backgroundTop;
-  uint32_t backgroundBottom;
+  Clock, WorldClock, Weather, Currency, Crypto, Stocks, Commodities, News, Video, Battery
 };
 
 struct DashboardState {
@@ -26,6 +17,7 @@ struct DashboardState {
   CurrencyData currency;
   CryptoData crypto;
   StocksData stocks;
+  CommodityData commodities;
   NewsData news;
   BatteryData battery;
   VideoData video;
@@ -44,7 +36,8 @@ void drawWeatherScreen(LovyanGFX& gfx, const WeatherData& weather, const char* c
 void drawCurrencyScreen(LovyanGFX& gfx, const CurrencyData& currency);
 void drawCryptoScreen(LovyanGFX& gfx, const CryptoData& crypto);
 void drawStocksScreen(LovyanGFX& gfx, const StocksData& stocks);
-void drawHeadlineScreen(LovyanGFX& gfx, const NewsData& news, const HeadlineStyle& style);
+void drawCommoditiesScreen(LovyanGFX& gfx, const CommodityData& commodities);
+void drawNewsScreen(LovyanGFX& gfx, const NewsData& news, const char* source);
 void drawBatteryScreen(LovyanGFX& gfx, const BatteryData& battery);
 void drawVideoScreen(LovyanGFX& gfx, const VideoData& video, long long nowEpoch);
 void drawClockScreen(LovyanGFX& gfx, const tm& now);

@@ -1,0 +1,34 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio/libdeps
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Instalar ferramentas
+        run: pip install platformio pillow
+
+      - name: Compilar firmware
+        run: pio run
+
+      - name: Testes
+        run: tools/run_tests.sh
+
+      - name: Simulador
+        run: tools/simulator/build_preview.sh

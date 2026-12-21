@@ -5,6 +5,7 @@
 constexpr uint8_t kWeekHistorySize = 7;
 constexpr uint8_t kMaxCoins = 4;
 constexpr uint8_t kMaxStocks = 3;
+constexpr uint8_t kMaxCommodities = 3;
 constexpr uint8_t kNewsVisible = 3;
 constexpr uint8_t kNewsTitleSize = 160;
 
@@ -41,10 +42,28 @@ struct StockQuote {
   float pctChange = 0;
   bool isIndex = false;  // índices são exibidos em pontos
   bool valid = false;
+  bool stale = false;  // a última busca falhou; o valor exibido é o anterior
 };
 
 struct StocksData {
   StockQuote items[kMaxStocks];  // o primeiro é o ativo em destaque
+  uint8_t count = 0;
+};
+
+// Cotação do IMEA: média de Mato Grosso e faixa entre as cidades, na data mais recente
+struct CommodityQuote {
+  const char* name = "";
+  char unit[8] = "";   // R$/sc, R$/@
+  char date[11] = "";  // AAAA-MM-DD da publicação
+  float price = 0;
+  float pctChange = 0;  // em relação à publicação anterior
+  float minPrice = 0;
+  float maxPrice = 0;
+  bool valid = false;
+};
+
+struct CommodityData {
+  CommodityQuote items[kMaxCommodities];
   uint8_t count = 0;
 };
 
