@@ -20,8 +20,8 @@ struct ScreenDuration {
 };
 constexpr ScreenDuration kScreenDurations[] = {
     {ui::Screen::Clock, 10},    {ui::Screen::WorldClock, 10}, {ui::Screen::Weather, 10},
-    {ui::Screen::Currency, 30}, {ui::Screen::Crypto, 20},     {ui::Screen::Stocks, 20},
-    {ui::Screen::Commodities, 45}, {ui::Screen::News, 20},    {ui::Screen::Battery, 10}};
+    {ui::Screen::Currency, 20}, {ui::Screen::Crypto, 20},     {ui::Screen::Stocks, 20},
+    {ui::Screen::Commodities, 30}, {ui::Screen::News, 20},    {ui::Screen::Battery, 10}};
 
 // Tela
 constexpr uint8_t kDisplayRotation = 1;  // paisagem: 1 ou 3 (invertida)
