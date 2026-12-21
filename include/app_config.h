@@ -20,7 +20,7 @@ struct ScreenDuration {
 };
 constexpr ScreenDuration kScreenDurations[] = {
     {ui::Screen::Clock, 30},    {ui::Screen::WorldClock, 20}, {ui::Screen::Weather, 30},
-    {ui::Screen::Currency, 30}, {ui::Screen::Crypto, 30},     {ui::Screen::Stocks, 40},
+    {ui::Screen::Currency, 30}, {ui::Screen::Crypto, 30},     {ui::Screen::Stocks, 20},
     {ui::Screen::Commodities, 45}, {ui::Screen::News, 30},    {ui::Screen::Battery, 20}};
 
 // Tela
