@@ -128,6 +128,13 @@ void networkTask(void*) {
   }
 }
 
+uint32_t screenDurationSeconds(ui::Screen screen) {
+  for (const config::ScreenDuration& custom : config::kScreenDurations) {
+    if (custom.screen == screen) return custom.seconds;
+  }
+  return config::kScreenRotationSeconds;
+}
+
 void changeScreen(int step) {
   currentScreen = (currentScreen + activeScreenCount + step) % activeScreenCount;
 }
@@ -297,7 +304,7 @@ void loop() {
     lastScreenChangeMs = millis();
     dirty = true;
   } else if (config::kScreenRotationSeconds > 0 &&
-             millis() - lastScreenChangeMs > config::kScreenRotationSeconds * 1000UL) {
+             millis() - lastScreenChangeMs > screenDurationSeconds(activeScreens[currentScreen]) * 1000UL) {
     changeScreen(1);
     lastScreenChangeMs = millis();
     dirty = true;

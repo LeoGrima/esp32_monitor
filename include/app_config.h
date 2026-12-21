@@ -13,6 +13,13 @@ constexpr ui::Screen kScreens[] = {
     ui::Screen::Commodities, ui::Screen::News,  ui::Screen::Video, ui::Screen::Battery};
 constexpr uint32_t kScreenRotationSeconds = 40;  // 0 = troca apenas pelo toque
 
+// Telas que ficam mais (ou menos) tempo que o padrão acima
+struct ScreenDuration {
+  ui::Screen screen;
+  uint32_t seconds;
+};
+constexpr ScreenDuration kScreenDurations[] = {{ui::Screen::Commodities, 45}};
+
 // Tela
 constexpr uint8_t kDisplayRotation = 1;  // paisagem: 1 ou 3 (invertida)
 constexpr bool kDisplayInvertColors = true;  // painel IPS; troque se as cores saírem negativas
