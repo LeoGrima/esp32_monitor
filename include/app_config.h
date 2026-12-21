@@ -11,7 +11,7 @@ namespace config {
 constexpr ui::Screen kScreens[] = {
     ui::Screen::Clock, ui::Screen::WorldClock, ui::Screen::Weather, ui::Screen::Currency,   ui::Screen::Crypto, ui::Screen::Stocks,
     ui::Screen::Commodities, ui::Screen::News,  ui::Screen::Video, ui::Screen::Battery};
-constexpr uint32_t kScreenRotationSeconds = 15;  // 0 = troca apenas pelo toque
+constexpr uint32_t kScreenRotationSeconds = 40;  // 0 = troca apenas pelo toque
 
 // Tela
 constexpr uint8_t kDisplayRotation = 1;  // paisagem: 1 ou 3 (invertida)

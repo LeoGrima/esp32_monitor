@@ -35,7 +35,7 @@ Para trocar de rede depois, segure o botão **BOOT** por 2 segundos.
 
 Se a porta não aparecer, entre em modo de gravação: segure **BOOT**, pressione e solte **RESET**, solte **BOOT**.
 
-**Navegação:** as telas trocam sozinhas a cada 15 s. Toque no terço esquerdo para voltar; no restante da tela (ou um toque curto no botão BOOT) para avançar. Por padrão, entre 22h e 7h o brilho é reduzido.
+**Navegação:** as telas trocam sozinhas a cada 40 s. Toque no terço esquerdo para voltar; no restante da tela (ou um toque curto no botão BOOT) para avançar. Por padrão, entre 22h e 7h o brilho é reduzido.
 
 ### Atualização pelo Wi-Fi (OTA)
 
