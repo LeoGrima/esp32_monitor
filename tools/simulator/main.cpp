@@ -93,8 +93,8 @@ int main(int argc, char** argv) {
   save(ui::Screen::Battery, state, "battery");
   state.battery = {4.12f, 91, BatteryTrend::Charging, 32.0f, 17, true};
   save(ui::Screen::Battery, state, "alt_battery_charging");
-  const CityZone cities[] = {{"Nova York", -300, DstRule::UnitedStates}, {"Lisboa", 0, DstRule::Europe},
-                             {"Tóquio", 540, DstRule::None}};
+  const CityZone cities[] = {{"Brasília", -180, DstRule::None}, {"Nova York", -300, DstRule::UnitedStates},
+                             {"Lisboa", 0, DstRule::Europe}};
   state.cities = cities;
   state.cityCount = 3;
   save(ui::Screen::WorldClock, state, "world_clock");

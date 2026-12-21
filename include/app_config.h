@@ -21,9 +21,9 @@ constexpr uint8_t kBrightness = 200;     // 0 a 255
 
 // Fusos: até 3 cidades, com o deslocamento padrão em relação ao UTC (em minutos) e a regra de
 // horário de verão (None, UnitedStates ou Europe). A primeira aparece em destaque.
-constexpr CityZone kWorldCities[] = {{"Nova York", -5 * 60, DstRule::UnitedStates},
-                                     {"Lisboa", 0, DstRule::Europe},
-                                     {"Tóquio", 9 * 60, DstRule::None}};
+constexpr CityZone kWorldCities[] = {{"Brasília", -3 * 60, DstRule::None},
+                                     {"Nova York", -5 * 60, DstRule::UnitedStates},
+                                     {"Lisboa", 0, DstRule::Europe}};
 
 // Bateria: a tensão chega ao ADC por um divisor resistivo. Se a tensão exibida não bater com a de um
 // multímetro, ajuste: novo valor = valor atual x (tensão real / tensão exibida)
