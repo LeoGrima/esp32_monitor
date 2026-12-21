@@ -1,3 +1,5 @@
+#include <atomic>
+
 #include <Arduino.h>
 #include <WiFi.h>
 
@@ -24,7 +26,8 @@ LGFX_Sprite canvas(&display);
 ui::DashboardState state;
 SemaphoreHandle_t stateMutex;
 volatile uint32_t stateRevision = 0;
-volatile bool networkPaused = false;
+std::atomic<bool> networkPaused{false};
+std::atomic<bool> networkBusy{false};
 
 ui::Screen activeScreens[sizeof(config::kScreens) / sizeof(config::kScreens[0])];
 uint8_t activeScreenCount = 0;
@@ -78,16 +81,16 @@ void selectActiveScreens() {
   if (activeScreenCount == 0) activeScreens[activeScreenCount++] = ui::Screen::Clock;  // nenhuma tela válida
 }
 
-// Detecta o local e o fuso horário pela rede e refaz a consulta do clima
+// Detecta o local e o fuso horário pela rede e refaz a consulta do clima.
+// Repetida periodicamente para acompanhar o horário de verão.
 void updatePlace() {
   static uint32_t nextAttemptMs = 0;
-  static bool detected = !config::kDetectLocation;
-  if (detected || static_cast<int32_t>(millis() - nextAttemptMs) < 0) return;
-  nextAttemptMs = millis() + config::kRetryIntervalMs;
+  if (!config::kDetectLocation || static_cast<int32_t>(millis() - nextAttemptMs) < 0) return;
 
   Place place;
-  if (!services::detectPlace(place)) return;
-  detected = true;
+  const bool ok = services::detectPlace(place);
+  nextAttemptMs = millis() + (ok ? config::kPlaceIntervalMs : config::kRetryIntervalMs);
+  if (!ok) return;
   if (place.hasUtcOffset) {
     char timezone[24];
     parsers::formatTimezone(place.utcOffsetSeconds, timezone, sizeof(timezone));
@@ -103,14 +106,17 @@ void updatePlace() {
 
 void networkTask(void*) {
   for (;;) {
+    networkBusy = true;  // antes de checar a pausa: quem pausa espera este sinal cair
     if (!networkPaused && WiFi.status() == WL_CONNECTED && isTimeSynced()) {
       updatePlace();
       for (Service& service : services) {
+        if (networkPaused) break;
         if (!service.enabled || static_cast<int32_t>(millis() - service.nextRunMs) < 0) continue;
         const bool ok = service.run();
         service.nextRunMs = millis() + (ok ? service.intervalMs : config::kRetryIntervalMs);
       }
     }
+    networkBusy = false;
     vTaskDelay(pdMS_TO_TICKS(500));
   }
 }
@@ -152,8 +158,11 @@ void renderMessage(const char* title, const char* detail) {
   canvas.pushSprite(0, 0);
 }
 
+// Pausa a tarefa de rede e espera a requisição em andamento terminar antes de mexer no Wi-Fi
 void runWifiSetup() {
   networkPaused = true;
+  renderMessage("Configurar Wi-Fi", "Aguarde");
+  while (networkBusy) delay(50);
   wifi_setup::run(display, canvas);
   networkPaused = false;
 }

@@ -73,6 +73,7 @@ constexpr uint32_t kCryptoIntervalMs = 5 * kMinuteMs;
 constexpr uint32_t kStocksIntervalMs = 5 * kMinuteMs;
 constexpr uint32_t kNewsIntervalMs = 2 * kMinuteMs;   // avança uma manchete por ciclo
 constexpr uint32_t kVideoIntervalMs = 2 * kMinuteMs;  // avança um vídeo por ciclo
+constexpr uint32_t kPlaceIntervalMs = 24 * 60 * kMinuteMs;  // refaz a detecção de local e fuso
 constexpr uint32_t kRetryIntervalMs = 30UL * 1000;
 
 }  // namespace config

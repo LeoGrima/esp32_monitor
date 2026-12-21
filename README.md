@@ -72,7 +72,8 @@ src/
 tools/
   generate_fonts.py     gera as fontes (Inter) embutidas em src/ui/fonts
   simulator/            renderiza as telas no PC e gera docs/preview
-  test_parsers.cpp      testa os parsers no PC
+  test_parsers.cpp      testes no PC: parsers, fusos e bateria
+  run_tests.sh          compila e roda os testes
 docs/
   hardware.md           resumo do manual e mapa de pinos
 ```
@@ -88,14 +89,17 @@ tools/simulator/build_preview.sh
 ```
 
 ```bash
-g++ -std=c++17 -I.pio/libdeps/es3c28p/ArduinoJson/src -Isrc tools/test_parsers.cpp src/data/*_parsers.cpp src/model/*.cpp src/power/battery_estimator.cpp -o .pio/test_parsers && .pio/test_parsers
+tools/run_tests.sh
 ```
 
-O teste de parsers aceita uma pasta com respostas reais salvas (nomes dos arquivos no início de `tools/test_parsers.cpp`).
+O teste aceita uma pasta com respostas reais salvas (nomes dos arquivos no início de `tools/test_parsers.cpp`).
+
+A cada envio ao GitHub, o fluxo `.github/workflows/build.yml` compila o firmware, roda os testes e o simulador.
 
 ## Limitações conhecidas
 
 - As conexões HTTPS não validam o certificado do servidor (dados públicos, somente leitura).
+- Com a detecção de local ligada, o fuso é refeito a cada 24 h: a troca de horário de verão pode levar até um dia para aparecer.
 - A PTAX só é publicada em dias úteis; fora do pregão a tela mostra o último boletim.
 - A tela do YouTube mostra os vídeos recentes do canal; reproduzir vídeo não é viável neste hardware.
 - Emojis em títulos são omitidos (a fonte cobre o alfabeto latino com acentos).
