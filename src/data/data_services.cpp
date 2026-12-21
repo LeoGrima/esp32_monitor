@@ -13,8 +13,6 @@ namespace {
 
 constexpr uint8_t kPtaxLookbackDays = 14;  // cobre fins de semana e feriados
 constexpr uint8_t kNewsPoolSize = 8;
-constexpr uint8_t kVideoPoolSize = 5;
-constexpr size_t kThumbnailCapacity = 64 * 1024;
 
 bool fetchPtax(const char* currencyCode, CurrencyQuote& quote, float* week, uint8_t* weekCount, char* updatedAt) {
   char dateFrom[11];
@@ -158,46 +156,6 @@ bool fetchNews(NewsData& news) {
     snprintf(news.headlines[i], sizeof(news.headlines[i]), "%s", title);
   }
   news.valid = true;
-  return true;
-}
-
-bool fetchVideo(VideoData& video) {
-  // Dois buffers alternados: a miniatura em exibição nunca é sobrescrita
-  static uint8_t* buffers[2] = {nullptr, nullptr};
-  static uint8_t activeBuffer = 0;
-  if (buffers[0] == nullptr) {
-    buffers[0] = static_cast<uint8_t*>(ps_malloc(kThumbnailCapacity));
-    buffers[1] = static_cast<uint8_t*>(ps_malloc(kThumbnailCapacity));
-    if (buffers[0] == nullptr || buffers[1] == nullptr) return false;
-  }
-
-  char url[128];
-  snprintf(url, sizeof(url), "https://www.youtube.com/feeds/videos.xml?channel_id=%s", config::kYoutubeChannelId);
-  String body;
-  if (!http::get(url, body)) return false;
-
-  parsers::VideoEntry entries[kVideoPoolSize];
-  const uint8_t total = parsers::parseVideoFeed(body.c_str(), entries, kVideoPoolSize, video.channel, sizeof(video.channel));
-  if (total == 0) return false;
-
-  video.index = video.valid ? (video.index + 1) % total : 0;
-  video.total = total;
-  const parsers::VideoEntry& entry = entries[video.index];
-  snprintf(video.title, sizeof(video.title), "%s", entry.title);
-  video.publishedAt = entry.publishedAt;
-
-  const uint8_t nextBuffer = activeBuffer ^ 1;
-  snprintf(url, sizeof(url), "https://i.ytimg.com/vi/%s/mqdefault.jpg", entry.id);
-  const size_t size = http::download(url, buffers[nextBuffer], kThumbnailCapacity);
-  if (size > 0) {
-    activeBuffer = nextBuffer;
-    video.thumbnail = buffers[activeBuffer];
-    video.thumbnailSize = size;
-  } else {
-    video.thumbnail = nullptr;
-    video.thumbnailSize = 0;
-  }
-  video.valid = true;
   return true;
 }
 

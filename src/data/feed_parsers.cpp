@@ -118,26 +118,4 @@ uint8_t parseNewsFeed(const char* xml, char titles[][kFeedTitleSize], uint8_t ma
   return count;
 }
 
-uint8_t parseVideoFeed(const char* xml, VideoEntry* entries, uint8_t maxEntries, char* channel, size_t channelSize) {
-  const char* cursor = strstr(xml, "<entry");
-  if (cursor == nullptr) return 0;
-  extractTag(xml, cursor, "title", channel, channelSize);
-
-  uint8_t count = 0;
-  while (count < maxEntries && cursor != nullptr) {
-    const char* entryEnd = strstr(cursor, "</entry>");
-    if (entryEnd == nullptr) break;
-    VideoEntry& entry = entries[count];
-    char published[40];
-    if (extractTag(cursor, entryEnd, "yt:videoId", entry.id, sizeof(entry.id)) != nullptr &&
-        extractTag(cursor, entryEnd, "title", entry.title, sizeof(entry.title)) != nullptr &&
-        extractTag(cursor, entryEnd, "published", published, sizeof(published)) != nullptr) {
-      entry.publishedAt = parseIsoDate(published);
-      ++count;
-    }
-    cursor = strstr(entryEnd, "<entry");
-  }
-  return count;
-}
-
 }  // namespace parsers

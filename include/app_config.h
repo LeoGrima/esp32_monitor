@@ -10,7 +10,7 @@ namespace config {
 // Telas exibidas, na ordem de rotação (remova as que não quiser)
 constexpr ui::Screen kScreens[] = {
     ui::Screen::Clock, ui::Screen::WorldClock, ui::Screen::Weather, ui::Screen::Currency,   ui::Screen::Crypto, ui::Screen::Stocks,
-    ui::Screen::Commodities, ui::Screen::News,  ui::Screen::Video, ui::Screen::Battery};
+    ui::Screen::Commodities, ui::Screen::News,  ui::Screen::Battery};
 constexpr uint32_t kScreenRotationSeconds = 40;  // 0 = troca apenas pelo toque
 
 // Telas que ficam mais (ou menos) tempo que o padrão acima
@@ -85,9 +85,6 @@ constexpr Commodity kCommodities[] = {{"Soja", 4, "708192508838936580"},
 constexpr char kNewsFeedUrl[] = "https://g1.globo.com/rss/g1/";
 constexpr char kNewsSource[] = "g1";
 
-// YouTube: ID do canal (começa com "UC"); vazio desativa a tela
-constexpr char kYoutubeChannelId[] = "";
-
 // Intervalos de atualização
 constexpr uint32_t kMinuteMs = 60UL * 1000;
 constexpr uint32_t kWeatherIntervalMs = 15 * kMinuteMs;
@@ -96,7 +93,6 @@ constexpr uint32_t kCryptoIntervalMs = 5 * kMinuteMs;
 constexpr uint32_t kStocksIntervalMs = 5 * kMinuteMs;
 constexpr uint32_t kCommodityIntervalMs = 120 * kMinuteMs;  // o IMEA publica uma vez por dia útil; ~3 MB por consulta
 constexpr uint32_t kNewsIntervalMs = 2 * kMinuteMs;   // avança uma manchete por ciclo
-constexpr uint32_t kVideoIntervalMs = 2 * kMinuteMs;  // avança um vídeo por ciclo
 constexpr uint32_t kPlaceIntervalMs = 24 * 60 * kMinuteMs;  // refaz a detecção de local e fuso
 constexpr uint32_t kRetryIntervalMs = 30UL * 1000;
 

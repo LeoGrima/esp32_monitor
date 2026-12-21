@@ -17,6 +17,5 @@ bool fetchCrypto(CryptoData& crypto);
 bool fetchStocks(StocksData& stocks);
 bool fetchCommodities(CommodityData& commodities);
 bool fetchNews(NewsData& news);
-bool fetchVideo(VideoData& video);
 
 }  // namespace services

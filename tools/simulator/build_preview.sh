@@ -31,21 +31,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
 build, target = Path(sys.argv[1]), Path(sys.argv[2])
 
-# Miniatura sintética (320x180) para exercitar o decodificador JPEG
-thumbnail = Image.new("RGB", (320, 180))
-draw = ImageDraw.Draw(thumbnail)
-for y in range(180):
-    draw.line([(0, y), (320, y)], fill=(40 + y // 2, 60 + y // 3, 140 - y // 3))
-draw.ellipse([200, 30, 290, 120], fill=(250, 200, 90))
-thumbnail.save(build / "thumbnail.jpg", quality=80, progressive=False)
-
 for old in build.glob("*.ppm"):
     old.unlink()
-subprocess.run([build / "simulator", build, build / "thumbnail.jpg"], check=True)
+subprocess.run([build / "simulator", build], check=True)
 for ppm in sorted(build.glob("*.ppm")):
     image = Image.open(ppm)
     image.resize((image.width * 2, image.height * 2), Image.NEAREST).save(target / f"{ppm.stem}.png")

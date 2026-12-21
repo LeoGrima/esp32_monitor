@@ -1,8 +1,6 @@
 // Renderiza as telas no PC (sem hardware) e grava um PPM por tela.
 #include <cstdio>
 #include <cstring>
-#include <fstream>
-#include <iterator>
 #include <string>
 #include <vector>
 
@@ -16,7 +14,7 @@ namespace {
 
 constexpr int kWidth = 320;
 constexpr int kHeight = 240;
-constexpr uint8_t kScreenCount = 10;
+constexpr uint8_t kScreenCount = 9;
 
 LGFX_Sprite canvas;
 std::string outputDir;
@@ -42,11 +40,6 @@ void dump(const char* name) {
 
 int main(int argc, char** argv) {
   outputDir = argc > 1 ? argv[1] : ".";
-  std::vector<uint8_t> thumbnail;
-  if (argc > 2) {
-    std::ifstream file(argv[2], std::ios::binary);
-    thumbnail.assign(std::istreambuf_iterator<char>(file), {});
-  }
   canvas.setColorDepth(16);
   canvas.createSprite(kWidth, kHeight);
 
@@ -85,16 +78,6 @@ int main(int argc, char** argv) {
   strcpy(state.news.headlines[1], "Opine até sexta-feira pelo aplicativo");
   strcpy(state.news.headlines[2], "Veja os bairros atendidos e os horários previstos para cada linha");
   state.nowEpoch = 1795306477;
-  state.video.valid = true;
-  strcpy(state.video.title, "Como montar um painel de mesa com ESP32-S3 e tela IPS");
-  strcpy(state.video.channel, "CANAL DE EXEMPLO");
-  state.video.publishedAt = state.nowEpoch - 4 * 86400;
-  state.video.index = 0;
-  state.video.total = 5;
-  if (!thumbnail.empty()) {
-    state.video.thumbnail = thumbnail.data();
-    state.video.thumbnailSize = thumbnail.size();
-  }
   const time_t cuiabaNow = state.nowEpoch - 4 * 3600;  // hora de Cuiabá (UTC-4)
   gmtime_r(&cuiabaNow, &state.now);
 
@@ -113,7 +96,6 @@ int main(int argc, char** argv) {
   save(ui::Screen::Stocks, state, "stocks");
   save(ui::Screen::Commodities, state, "commodities");
   save(ui::Screen::News, state, "news");
-  save(ui::Screen::Video, state, "video");
   save(ui::Screen::Clock, state, "clock");
 
   // Variações: tempestade à noite, quedas e relógio de dia
@@ -123,13 +105,11 @@ int main(int argc, char** argv) {
   state.stocks.items[0].pctChange = -1.37f;
   state.stocks.items[1].pctChange = -0.92f;
   state.stocks.items[2].stale = true;
-  state.video.thumbnail = nullptr;
   state.now.tm_hour = 10; state.now.tm_min = 9; state.now.tm_mon = 0; state.now.tm_mday = 14; state.now.tm_wday = 3;
   save(ui::Screen::Weather, state, "alt_weather");
   save(ui::Screen::Currency, state, "alt_currency");
   save(ui::Screen::Crypto, state, "alt_crypto");
   save(ui::Screen::Stocks, state, "alt_stocks");
-  save(ui::Screen::Video, state, "alt_video");
   save(ui::Screen::Clock, state, "alt_clock");
   return 0;
 }

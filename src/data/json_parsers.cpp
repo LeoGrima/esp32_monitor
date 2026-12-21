@@ -4,7 +4,6 @@
 
 #include <ArduinoJson.h>
 
-#include "../model/world_time.h"
 #include "data_parsers.h"
 
 namespace parsers {
@@ -116,14 +115,6 @@ void formatTimezone(int32_t utcOffsetSeconds, char* out, size_t outSize) {
   const int minutes = seconds % 3600 / 60;
   // No padrão POSIX o sinal do deslocamento é invertido em relação ao nome
   snprintf(out, outSize, "<%c%02d%02d>%s%d:%02d", east ? '+' : '-', hours, minutes, east ? "-" : "", hours, minutes);
-}
-
-long long parseIsoDate(const char* text) {
-  int year, month, day, hour, minute;
-  int second = 0;
-  if (sscanf(text, "%d-%d-%dT%d:%d:%d", &year, &month, &day, &hour, &minute, &second) < 5) return 0;
-  const long long days = world_time::daysFromCivil(year, month, day);
-  return days * 86400 + hour * 3600 + minute * 60 + second;
 }
 
 }  // namespace parsers

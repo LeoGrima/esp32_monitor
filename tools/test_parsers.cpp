@@ -1,5 +1,5 @@
 // Testa os parsers no PC com respostas de exemplo (ou reais, salvas em arquivo).
-// Uso: test_parsers [pasta com weather.json, ptax.json, crypto.json, stock.json, news.xml, video.xml, imea.json]
+// Uso: test_parsers [pasta com weather.json, ptax.json, crypto.json, stock.json, news.xml, imea.json]
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -45,12 +45,6 @@ constexpr char kNews[] = R"(<?xml version="1.0"?><rss><channel><title>g1</title>
 <item><title><![CDATA[Prefeitura abre consulta sobre ônibus]]></title><description>x</description></item>
 <item><title>Chuva &amp; vento: &quot;alerta&quot; &#8211; veja</title></item></channel></rss>)";
 
-constexpr char kVideo[] = R"(<feed><title>Canal de Exemplo</title>
-<entry><id>yt:video:abc123DEF45</id><yt:videoId>abc123DEF45</yt:videoId><title>Primeiro &amp; único</title>
-<published>2026-11-17T15:00:12+00:00</published></entry>
-<entry><yt:videoId>zzz999</yt:videoId><title>Segundo</title><published>1970-01-02T00:00:00+00:00</published></entry></feed>)";
-
-// Cotações do IMEA: outro indicador, publicação antiga, texto com chaves e aspas, estado e cidades
 constexpr char kImea[] = R"([{"Localidade":"Mato Grosso","Valor":9802.02,"Variacao":-0.11,"IndicadorFinalId":"783",)"
     R"("DataPublicacao":"2026-12-18 00:00:00","TipoLocalidadeId":"1","UnidadeSigla":"R$/ha"},)"
     R"({"Localidade":"Mato Grosso","Valor":130.0,"Variacao":1.0,"IndicadorFinalId":"708192508838936580",)"
@@ -116,16 +110,6 @@ int main(int argc, char** argv) {
   for (uint8_t i = 0; i < newsCount; ++i) printf("noticia %u: %s\n", i + 1, titles[i]);
   if (samples) assert(newsCount == 2 && strcmp(titles[1], "Chuva & vento: \"alerta\" \xE2\x80\x93 veja") == 0);
 
-  parsers::VideoEntry videos[5];
-  char channel[40];
-  const uint8_t videoCount = parsers::parseVideoFeed(load(dir, "video.xml", kVideo).c_str(), videos, 5, channel, sizeof(channel));
-  assert(videoCount > 0);
-  printf("canal: %s\n", channel);
-  for (uint8_t i = 0; i < videoCount; ++i) printf("video %u: [%s] %s (%lld)\n", i + 1, videos[i].id, videos[i].title, videos[i].publishedAt);
-  if (samples) {
-    assert(videoCount == 2 && strcmp(channel, "Canal de Exemplo") == 0 && videos[1].publishedAt == 86400);
-    assert(strcmp(videos[0].title, "Primeiro & único") == 0 && videos[0].publishedAt == 1794927612);
-  }
   // IMEA: o JSON chega em pedaços pequenos, como pela rede
   CommodityQuote soy;
   soy.name = "Soja";

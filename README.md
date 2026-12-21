@@ -12,7 +12,6 @@ Firmware para o módulo **ES3C28P** (ESP32-S3 + tela IPS 2.8" 240x320 com toque 
 | Bolsa | Ibovespa, S&P 500 e Nasdaq (ou ações) | Yahoo Finance |
 | Agro MT | Soja, milho e algodão: preço médio de Mato Grosso, variação e faixa entre as cidades | IMEA |
 | Notícias | Manchete e duas chamadas seguintes | RSS (g1 por padrão) |
-| YouTube | Vídeos recentes do canal: miniatura, título e idade | RSS do canal |
 | Bateria | Carga, tensão, tempo restante e ritmo de carga ou descarga | ADC do módulo |
 
 Nenhuma das fontes exige chave de API.
@@ -76,7 +75,6 @@ A cada 5 minutos aparece uma linha `[memoria]` com a memória livre, o maior blo
 | `kStocks` | Ativos da tela Bolsa (ações da B3 terminam em `.SA`) |
 | `kCommodities` | Produtos da tela Agro (cadeia e indicador do IMEA) |
 | `kNewsFeedUrl`, `kNewsSource` | Feed RSS de notícias |
-| `kYoutubeChannelId` | Canal do YouTube; **vazio desativa a tela** |
 | `kWorldCities` | Cidades da tela de fusos |
 | `kBatteryDividerRatio` | Calibração da leitura de tensão da bateria |
 | `k...IntervalMs` | Intervalos de atualização |
@@ -133,6 +131,5 @@ A cada envio ao GitHub, o fluxo `.github/workflows/build.yml` compila o firmware
 - Cada resposta é lida até 96 KB: nos feeds grandes (o do g1 tem ~460 KB) só o começo é usado, o que cobre as manchetes exibidas.
 - A API do IMEA devolve todo o histórico de cada cadeia (~3 MB nas três): a resposta é lida em pedaços, guardando só o preço disponível mais recente, e a consulta é feita a cada 2 h. O IMEA publica uma vez por dia útil; a data aparece no canto da tela. A API não é documentada e pode mudar.
 - A PTAX só é publicada em dias úteis; fora do pregão a tela mostra o último boletim.
-- A tela do YouTube mostra os vídeos recentes do canal; reproduzir vídeo não é viável neste hardware.
 - Emojis em títulos são omitidos (a fonte cobre o alfabeto latino com acentos).
 - A bateria é estimada só pela tensão: o módulo não tem sinal de "carregando" nem medidor de corrente. A porcentagem fica um pouco alta durante a carga, e o tempo restante aparece depois de alguns minutos de leitura.

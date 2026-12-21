@@ -67,17 +67,6 @@ struct CommodityData {
   uint8_t count = 0;
 };
 
-struct VideoData {
-  char title[96] = "";
-  char channel[40] = "";
-  long long publishedAt = 0;  // epoch UTC
-  uint8_t index = 0;          // posição entre os vídeos recentes
-  uint8_t total = 0;
-  const uint8_t* thumbnail = nullptr;  // JPEG
-  uint32_t thumbnailSize = 0;
-  bool valid = false;
-};
-
 struct NewsData {
   char headlines[kNewsVisible][kNewsTitleSize] = {};  // manchete + chamadas seguintes
   uint8_t index = 0;

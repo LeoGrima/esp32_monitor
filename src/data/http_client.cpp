@@ -74,19 +74,4 @@ bool get(const char* url, String& body) {
   return ok && body.length() > 0;
 }
 
-size_t download(const char* url, uint8_t* buffer, size_t capacity) {
-  WiFiClientSecure transport;
-  HTTPClient client;
-  if (!begin(client, transport, url)) return 0;
-
-  const int size = client.getSize();
-  size_t received = 0;
-  if (size > 0 && static_cast<size_t>(size) <= capacity) {
-    transport.setTimeout(kTimeoutMs);
-    received = transport.readBytes(buffer, size);
-  }
-  client.end();
-  return received == static_cast<size_t>(size) ? received : 0;
-}
-
 }  // namespace http

@@ -74,14 +74,12 @@ Service services[] = {
     {ui::Screen::Stocks, config::kStocksIntervalMs, [] { return refresh(&ui::DashboardState::stocks, services::fetchStocks); }},
     {ui::Screen::Commodities, config::kCommodityIntervalMs, [] { return refresh(&ui::DashboardState::commodities, services::fetchCommodities); }},
     {ui::Screen::News, config::kNewsIntervalMs, [] { return refresh(&ui::DashboardState::news, services::fetchNews); }},
-    {ui::Screen::Video, config::kVideoIntervalMs, [] { return refresh(&ui::DashboardState::video, services::fetchVideo); }},
 };
 
 bool isTimeSynced() { return time(nullptr) > kValidEpoch; }
 
 void selectActiveScreens() {
   for (ui::Screen screen : config::kScreens) {
-    if (screen == ui::Screen::Video && config::kYoutubeChannelId[0] == '\0') continue;
     activeScreens[activeScreenCount++] = screen;
     for (Service& service : services) service.enabled |= service.screen == screen;
   }

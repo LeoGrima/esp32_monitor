@@ -9,7 +9,7 @@
 namespace ui {
 
 enum class Screen : uint8_t {
-  Clock, WorldClock, Weather, Currency, Crypto, Stocks, Commodities, News, Video, Battery
+  Clock, WorldClock, Weather, Currency, Crypto, Stocks, Commodities, News, Battery
 };
 
 struct DashboardState {
@@ -20,7 +20,6 @@ struct DashboardState {
   CommodityData commodities;
   NewsData news;
   BatteryData battery;
-  VideoData video;
   tm now = {};
   long long nowEpoch = 0;
   const CityZone* cities = nullptr;  // tela de fusos
@@ -39,7 +38,6 @@ void drawStocksScreen(LovyanGFX& gfx, const StocksData& stocks);
 void drawCommoditiesScreen(LovyanGFX& gfx, const CommodityData& commodities);
 void drawNewsScreen(LovyanGFX& gfx, const NewsData& news, const char* source);
 void drawBatteryScreen(LovyanGFX& gfx, const BatteryData& battery);
-void drawVideoScreen(LovyanGFX& gfx, const VideoData& video, long long nowEpoch);
 void drawClockScreen(LovyanGFX& gfx, const tm& now);
 void drawWorldClockScreen(LovyanGFX& gfx, const DashboardState& state);
 
