@@ -8,6 +8,7 @@
 #include "data/data_parsers.h"
 #include "data/data_services.h"
 #include "display/board_display.h"
+#include "net/ota_update.h"
 #include "net/wifi_setup.h"
 #include "power/battery_monitor.h"
 #include "ui/ui_screens.h"
@@ -17,6 +18,7 @@ namespace {
 
 constexpr time_t kValidEpoch = 1700000000;  // antes disso o relógio ainda não foi sincronizado
 constexpr uint32_t kNetworkTaskStack = 16384;
+constexpr uint32_t kDiagnosticsIntervalMs = 5 * config::kMinuteMs;
 constexpr uint32_t kTouchDebounceMs = 250;
 constexpr uint32_t kButtonMinPressMs = 50;  // descarta o ruído mecânico do botão
 constexpr uint32_t kSetupHoldMs = 2000;     // BOOT pressionado por esse tempo abre a configuração do Wi-Fi
@@ -31,6 +33,7 @@ SemaphoreHandle_t stateMutex;
 volatile uint32_t stateRevision = 0;
 std::atomic<bool> networkPaused{false};
 std::atomic<bool> networkBusy{false};
+TaskHandle_t networkTaskHandle = nullptr;
 
 ui::Screen activeScreens[sizeof(config::kScreens) / sizeof(config::kScreens[0])];
 uint8_t activeScreenCount = 0;
@@ -160,6 +163,18 @@ bool handleInput(bool buttonClicked) {
   return true;
 }
 
+// Brilho reduzido à noite
+void updateBrightness(int hour) {
+  static uint8_t current = config::kBrightness;
+  const bool wraps = config::kNightStartHour > config::kNightEndHour;  // ex.: 22h às 7h
+  const bool night = wraps ? hour >= config::kNightStartHour || hour < config::kNightEndHour
+                           : hour >= config::kNightStartHour && hour < config::kNightEndHour;
+  const uint8_t target = night ? config::kNightBrightness : config::kBrightness;
+  if (target == current) return;
+  current = target;
+  display.setBrightness(target);
+}
+
 void renderDashboard(time_t now) {
   {
     StateLock lock;
@@ -167,6 +182,7 @@ void renderDashboard(time_t now) {
     state.nowEpoch = now;
     ui::drawScreen(canvas, activeScreens[currentScreen], state);
   }
+  updateBrightness(state.now.tm_hour);
   ui::drawPageDots(canvas, currentScreen, activeScreenCount);
   canvas.pushSprite(0, 0);
 }
@@ -176,13 +192,43 @@ void renderMessage(const char* title, const char* detail) {
   canvas.pushSprite(0, 0);
 }
 
-// Pausa a tarefa de rede e espera a requisição em andamento terminar antes de mexer no Wi-Fi
-void runWifiSetup() {
+// Pausa a tarefa de rede e espera a requisição em andamento terminar
+void pauseNetwork(const char* title) {
   networkPaused = true;
-  renderMessage("Configurar Wi-Fi", "Aguarde");
+  renderMessage(title, "Aguarde");
   while (networkBusy) delay(50);
+}
+
+void runWifiSetup() {
+  pauseNetwork("Configurar Wi-Fi");
   wifi_setup::run(display, canvas);
   networkPaused = false;
+}
+
+const ota::Hooks kOtaHooks = {
+    [] { pauseNetwork("Atualizando"); },
+    [](uint8_t percent) {
+      static uint8_t shown = 255;
+      if (percent == shown) return;
+      shown = percent;
+      char detail[24];
+      snprintf(detail, sizeof(detail), "%u%% - não desligue", percent);
+      renderMessage("Atualizando", detail);
+    },
+    [](bool ok) {
+      renderMessage(ok ? "Atualizado" : "Falha na atualização", ok ? "Reiniciando" : "Tente de novo");
+      if (!ok) networkPaused = false;
+    },
+};
+
+// Memória e pilha no monitor serial, para acompanhar vazamentos e folga da tarefa de rede
+void logDiagnostics() {
+  static uint32_t nextLogMs = 0;
+  if (static_cast<int32_t>(millis() - nextLogMs) < 0) return;
+  nextLogMs = millis() + kDiagnosticsIntervalMs;
+  Serial.printf("[memoria] heap livre %u (mínimo %u, maior bloco %u) | PSRAM livre %u | pilha livre da rede %u\n",
+                ESP.getFreeHeap(), ESP.getMinFreeHeap(), ESP.getMaxAllocHeap(), ESP.getFreePsram(),
+                networkTaskHandle ? uxTaskGetStackHighWaterMark(networkTaskHandle) : 0);
 }
 
 }  // namespace
@@ -221,7 +267,7 @@ void setup() {
   configTzTime(config::kTimezone, config::kNtpServer, "pool.ntp.org");
 
   stateMutex = xSemaphoreCreateMutex();
-  xTaskCreatePinnedToCore(networkTask, "network", kNetworkTaskStack, nullptr, 1, nullptr, 0);
+  xTaskCreatePinnedToCore(networkTask, "network", kNetworkTaskStack, nullptr, 1, &networkTaskHandle, 0);
 }
 
 void loop() {
@@ -231,6 +277,8 @@ void loop() {
   static bool ready = false;
 
   delay(20);
+  logDiagnostics();
+  ota::handle(kOtaHooks);
   const ButtonEvent button = readBootButton();
   if (button == ButtonEvent::Hold) {
     runWifiSetup();

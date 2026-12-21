@@ -1,10 +1,13 @@
 #pragma once
 
-// Opcional: o Wi-Fi é escolhido na tela de toque. Para placas sem toque, copie este arquivo para
-// secrets.h e preencha com a sua rede; ela é usada enquanto nenhuma outra for gravada pela tela.
+// Opcional: copie para secrets.h (fora do Git) e preencha só o que usar. Valores vazios são ignorados.
 namespace secrets {
 
-constexpr char kWifiSsid[] = "NOME_DA_REDE";
-constexpr char kWifiPassword[] = "SENHA_DA_REDE";
+// Rede padrão para placas sem toque; usada enquanto nenhuma outra for gravada pela tela
+constexpr char kWifiSsid[] = "";
+constexpr char kWifiPassword[] = "";
+
+// Senha da atualização pelo Wi-Fi (OTA); vazia desativa
+constexpr char kOtaPassword[] = "";
 
 }  // namespace secrets

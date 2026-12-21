@@ -6,7 +6,7 @@ Firmware para o módulo **ES3C28P** (ESP32-S3 + tela IPS 2.8" 240x320 com toque 
 |---|---|---|
 | Relógio | Relógio digital com segundos, dia da semana e data completa com ano | NTP |
 | Fusos | Hora local e de até 3 cidades, com a diferença e o horário de verão | NTP |
-| Clima | Temperatura, máxima/mínima, condição e chuva nas próximas 12 h | Open-Meteo |
+| Clima | Temperatura, máxima/mínima, condição e chuva nas próximas 12 h | Open-Meteo (local por ipwho.is) |
 | Dólar | Cotação PTAX, variação do dia, barras da semana e euro | Banco Central (PTAX) |
 | Cripto | Preço e variação em 24 h (até 4 moedas) | CoinGecko |
 | Bolsa | Ibovespa, S&P 500 e Nasdaq (ou ações) | Yahoo Finance |
@@ -34,7 +34,29 @@ Para trocar de rede depois, segure o botão **BOOT** por 2 segundos.
 
 Se a porta não aparecer, entre em modo de gravação: segure **BOOT**, pressione e solte **RESET**, solte **BOOT**.
 
-**Navegação:** as telas trocam sozinhas a cada 15 s. Toque no terço esquerdo para voltar; no restante da tela (ou um toque curto no botão BOOT) para avançar.
+**Navegação:** as telas trocam sozinhas a cada 15 s. Toque no terço esquerdo para voltar; no restante da tela (ou um toque curto no botão BOOT) para avançar. Por padrão, entre 22h e 7h o brilho é reduzido.
+
+### Atualização pelo Wi-Fi (OTA)
+
+Depois da primeira gravação pela USB, dá para gravar pela rede:
+
+1. Copie `include/secrets.example.h` para `include/secrets.h` (fica fora do Git) e defina `kOtaPassword`.
+2. Grave uma vez pela USB, para a placa conhecer a senha.
+3. Daí em diante, com o computador na mesma rede:
+
+```bash
+PAINEL_OTA_PASSWORD=sua_senha pio run -e es3c28p_ota -t upload
+```
+
+A tela mostra o progresso e a placa reinicia ao terminar. Sem senha, a atualização pelo Wi-Fi fica desativada. Se `painel-esp32.local` não for encontrado, use o IP da placa em `upload_port` no `platformio.ini`.
+
+### Monitor serial
+
+```bash
+pio device monitor
+```
+
+A cada 5 minutos aparece uma linha `[memoria]` com a memória livre, o maior bloco disponível, a PSRAM e a pilha livre da tarefa de rede. Valores caindo sem parar indicam vazamento; pilha livre abaixo de ~2 KB pede aumentar `kNetworkTaskStack` em `src/main.cpp`. Falhas de HTTP também aparecem ali.
 
 ## Configuração (`include/app_config.h`)
 
@@ -43,6 +65,8 @@ Se a porta não aparecer, entre em modo de gravação: segure **BOOT**, pression
 | `kScreens` | Telas exibidas e a ordem |
 | `kScreenRotationSeconds` | Tempo por tela (`0` = só pelo toque) |
 | `kDisplayRotation`, `kBrightness` | Orientação (1 ou 3) e brilho |
+| `kNightBrightness`, `kNightStartHour`, `kNightEndHour` | Brilho noturno e o horário em que vale (`kNightBrightness = kBrightness` desativa) |
+| `kOtaHostname` | Nome da placa na rede para a atualização pelo Wi-Fi (`<nome>.local`) |
 | `kDetectLocation` | Detecta cidade e fuso horário pelo endereço de rede (ipwho.is) |
 | `kCityName`, `kLatitude`, `kLongitude` | Local usado se a detecção estiver desligada ou falhar |
 | `kTimezone` | Fuso horário de reserva |
@@ -60,12 +84,12 @@ Se a porta não aparecer, entre em modo de gravação: segure **BOOT**, pression
 include/
   app_config.h          ajustes do painel
   board_pins.h          pinagem do módulo
-  secrets.example.h     opcional: rede padrão para placas sem toque (ES3N28P)
+  secrets.example.h     opcional: rede padrão (placas sem toque) e senha da atualização pelo Wi-Fi
 src/
   main.cpp              inicialização, tarefa de rede e laço de desenho
   display/              configuração do display, toque e backlight (LovyanGFX)
   power/                leitura e estimativa da bateria
-  net/                  configuração do Wi-Fi pela tela e credenciais gravadas na placa
+  net/                  Wi-Fi pela tela, credenciais gravadas na placa e atualização pelo Wi-Fi
   data/                 HTTP, serviços (busca) e parsers (interpretação) de cada fonte
   model/                estruturas de dados compartilhadas
   ui/                   telas, componentes, tema e fontes embutidas
@@ -76,6 +100,9 @@ tools/
   run_tests.sh          compila e roda os testes
 docs/
   hardware.md           resumo do manual e mapa de pinos
+  preview/              imagens das telas geradas pelo simulador
+.github/workflows/
+  build.yml             compila, testa e roda o simulador a cada envio
 ```
 
 **Funcionamento:** a rede roda em uma tarefa separada (núcleo 0) e publica os dados em um estado protegido por mutex; o laço principal desenha a tela inteira em um buffer na PSRAM e envia ao display de uma vez, sem piscar. Quando uma atualização falha, o último dado válido permanece e a busca é repetida em 30 s.
@@ -105,13 +132,3 @@ A cada envio ao GitHub, o fluxo `.github/workflows/build.yml` compila o firmware
 - A tela do YouTube mostra os vídeos recentes do canal; reproduzir vídeo não é viável neste hardware.
 - Emojis em títulos são omitidos (a fonte cobre o alfabeto latino com acentos).
 - A bateria é estimada só pela tensão: o módulo não tem sinal de "carregando" nem medidor de corrente. A porcentagem fica um pouco alta durante a carga, e o tempo restante aparece depois de alguns minutos de leitura.
-
-## Apps que dependem de um computador ou de conta
-
-Estas telas da loja de referência não foram incluídas porque os dados não estão em uma API pública que o ESP32 alcance sozinho:
-
-| App | Motivo |
-|---|---|
-| Meu computador, Docker, Notificações, Planos, Project Genesis, Tocando agora | Os dados vivem no computador; exigem um programa auxiliar enviando-os pela rede |
-| Agenda | Exige login (Google/Microsoft) ou leitura completa de arquivos `.ics` com eventos recorrentes |
-| Encomendas, Ordo, beeRota Clima | Dependem de serviços de terceiros sem API pública documentada ou de conta própria |

@@ -26,7 +26,7 @@ Resumo do manual técnico (LCDWIKI, *ES3C28P&ES3N28P Specification*, V1.0) com o
 | Toque interrupção | 17 | |
 | Amplificador de áudio | 1 | baixo = ligado; o firmware mantém desligado |
 | Tensão da bateria | 9 | ADC, por divisor resistivo |
-| Botão BOOT | 0 | usado para avançar de tela |
+| Botão BOOT | 0 | clique avança de tela; segurar 2 s abre a configuração do Wi-Fi |
 
 ## Pinos disponíveis e não usados
 
