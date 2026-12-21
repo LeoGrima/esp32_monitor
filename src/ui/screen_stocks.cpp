@@ -49,10 +49,12 @@ void drawStocksScreen(LovyanGFX& gfx, const StocksData& stocks) {
   fillGradientBand(gfx, baseline, gfx.height(), 0x15163Au, 0x0C0D24u);
 
   const char* headline = "Sem dados";
-  if (main.valid) {
+  if (main.stale) {
+    headline = "Sem atualização";
+  } else if (main.valid) {
     headline = accent == color::kNeutral ? "Dia estável" : (falling ? "Dia no vermelho" : "Dia no verde");
   }
-  drawHeader(gfx, main.label, headline, accent, true);
+  drawHeader(gfx, main.label, headline, main.stale ? color::kTextMuted : accent, true);
 
   char text[32];
   gfx.setTextDatum(lgfx::top_left);
@@ -86,7 +88,9 @@ void drawStocksScreen(LovyanGFX& gfx, const StocksData& stocks) {
   FooterItem items[kMaxStocks - 1];
   uint8_t count = 0;
   for (uint8_t i = 1; i < stocks.count && i < kMaxStocks; ++i, ++count) {
-    items[count] = changeItem(stocks.items[i].label, nullptr, stocks.items[i].pctChange, stocks.items[i].valid);
+    const StockQuote& quote = stocks.items[i];
+    items[count] = changeItem(quote.label, nullptr, quote.pctChange, quote.valid);
+    if (quote.stale) items[count].tint = color::kTextMuted;
   }
   drawFooterColumns(gfx, items, count);
 }

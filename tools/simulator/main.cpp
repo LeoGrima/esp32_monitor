@@ -112,6 +112,7 @@ int main(int argc, char** argv) {
   state.crypto.coins[0].pctChange24h = -5.8f;
   state.stocks.items[0].pctChange = -1.37f;
   state.stocks.items[1].pctChange = -0.92f;
+  state.stocks.items[2].stale = true;
   state.video.thumbnail = nullptr;
   state.now.tm_hour = 10; state.now.tm_min = 9; state.now.tm_mon = 0; state.now.tm_mday = 14; state.now.tm_wday = 3;
   save(ui::Screen::Weather, state, "alt_weather");

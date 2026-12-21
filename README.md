@@ -100,6 +100,7 @@ A cada envio ao GitHub, o fluxo `.github/workflows/build.yml` compila o firmware
 
 - As conexões HTTPS não validam o certificado do servidor (dados públicos, somente leitura).
 - Com a detecção de local ligada, o fuso é refeito a cada 24 h: a troca de horário de verão pode levar até um dia para aparecer.
+- Cada resposta é lida até 96 KB: nos feeds grandes (o do g1 tem ~460 KB) só o começo é usado, o que cobre as manchetes exibidas.
 - A PTAX só é publicada em dias úteis; fora do pregão a tela mostra o último boletim.
 - A tela do YouTube mostra os vídeos recentes do canal; reproduzir vídeo não é viável neste hardware.
 - Emojis em títulos são omitidos (a fonte cobre o alfabeto latino com acentos).

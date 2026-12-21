@@ -73,7 +73,7 @@ bool fetchWeather(WeatherData& weather) {
 bool fetchCurrency(CurrencyData& currency) {
   const bool usdOk = fetchPtax("USD", currency.usd, currency.usdWeek, &currency.usdWeekCount, currency.updatedAt);
   const bool eurOk = fetchPtax("EUR", currency.eur, nullptr, nullptr, nullptr);
-  return usdOk && eurOk;
+  return usdOk || eurOk;  // o que falhou mantém o valor anterior
 }
 
 bool fetchCrypto(CryptoData& crypto) {
@@ -99,6 +99,7 @@ bool fetchCrypto(CryptoData& crypto) {
 }
 
 bool fetchStocks(StocksData& stocks) {
+  bool anyOk = false;
   stocks.count = 0;
   for (const config::Stock& stock : config::kStocks) {
     if (stocks.count == kMaxStocks) break;
@@ -110,9 +111,11 @@ bool fetchStocks(StocksData& stocks) {
     snprintf(url, sizeof(url), "https://query1.finance.yahoo.com/v8/finance/chart/%s?interval=1d&range=1d",
              stock.symbol);
     String body;
-    if (http::get(url, body)) parsers::parseStock(body.c_str(), quote);
+    const bool ok = http::get(url, body) && parsers::parseStock(body.c_str(), quote);
+    quote.stale = !ok && quote.valid;  // mantém o último valor, marcado como antigo
+    anyOk |= ok;
   }
-  return stocks.items[0].valid;
+  return anyOk;
 }
 
 bool fetchNews(NewsData& news) {

@@ -41,6 +41,7 @@ struct StockQuote {
   float pctChange = 0;
   bool isIndex = false;  // índices são exibidos em pontos
   bool valid = false;
+  bool stale = false;  // a última busca falhou; o valor exibido é o anterior
 };
 
 struct StocksData {
