@@ -18,7 +18,7 @@ struct ScreenDuration {
   ui::Screen screen;
   uint32_t seconds;
 };
-constexpr ScreenDuration kScreenDurations[] = {{ui::Screen::Commodities, 45}};
+constexpr ScreenDuration kScreenDurations[] = {{ui::Screen::Commodities, 45}, {ui::Screen::News, 20}};
 
 // Tela
 constexpr uint8_t kDisplayRotation = 1;  // paisagem: 1 ou 3 (invertida)
