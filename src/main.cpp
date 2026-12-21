@@ -72,6 +72,7 @@ Service services[] = {
     {ui::Screen::Currency, config::kCurrencyIntervalMs, [] { return refresh(&ui::DashboardState::currency, services::fetchCurrency); }},
     {ui::Screen::Crypto, config::kCryptoIntervalMs, [] { return refresh(&ui::DashboardState::crypto, services::fetchCrypto); }},
     {ui::Screen::Stocks, config::kStocksIntervalMs, [] { return refresh(&ui::DashboardState::stocks, services::fetchStocks); }},
+    {ui::Screen::Commodities, config::kCommodityIntervalMs, [] { return refresh(&ui::DashboardState::commodities, services::fetchCommodities); }},
     {ui::Screen::News, config::kNewsIntervalMs, [] { return refresh(&ui::DashboardState::news, services::fetchNews); }},
     {ui::Screen::Video, config::kVideoIntervalMs, [] { return refresh(&ui::DashboardState::video, services::fetchVideo); }},
 };

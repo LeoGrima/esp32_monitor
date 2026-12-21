@@ -118,6 +118,32 @@ bool fetchStocks(StocksData& stocks) {
   return anyOk;
 }
 
+bool fetchCommodities(CommodityData& commodities) {
+  bool anyOk = false;
+  commodities.count = 0;
+  for (const config::Commodity& commodity : config::kCommodities) {
+    if (commodities.count == kMaxCommodities) break;
+    CommodityQuote& quote = commodities.items[commodities.count++];
+
+    // A resposta (até ~1,4 MB) é lida em pedaços; só as linhas do indicador são guardadas
+    CommodityQuote latest;
+    latest.name = commodity.name;
+    parsers::JsonObjectStream objects(
+        [&](const char* object) { parsers::addImeaQuote(object, commodity.indicatorId, latest); });
+    char url[96];
+    snprintf(url, sizeof(url), "https://api1.imea.com.br/api/v2/mobile/cadeias/%u/cotacoes", commodity.chainId);
+    const bool ok = http::stream(url, [&objects](const uint8_t* data, size_t size) {
+      objects.feed(reinterpret_cast<const char*>(data), size);
+      return true;
+    }) && latest.valid;
+
+    if (ok) quote = latest;
+    quote.name = commodity.name;
+    anyOk |= ok;
+  }
+  return anyOk;
+}
+
 bool fetchNews(NewsData& news) {
   static char pool[kNewsPoolSize][parsers::kFeedTitleSize];
   String body;

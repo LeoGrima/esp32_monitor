@@ -10,6 +10,7 @@ Firmware para o módulo **ES3C28P** (ESP32-S3 + tela IPS 2.8" 240x320 com toque 
 | Dólar | Cotação PTAX, variação do dia, barras da semana e euro | Banco Central (PTAX) |
 | Cripto | Preço e variação em 24 h (até 4 moedas) | CoinGecko |
 | Bolsa | Ibovespa, S&P 500 e Nasdaq (ou ações) | Yahoo Finance |
+| Agro MT | Soja, milho e algodão: preço médio de Mato Grosso, variação e faixa entre as cidades | IMEA |
 | Notícias | Manchete e duas chamadas seguintes | RSS (g1 por padrão) |
 | YouTube | Vídeos recentes do canal: miniatura, título e idade | RSS do canal |
 | Bateria | Carga, tensão, tempo restante e ritmo de carga ou descarga | ADC do módulo |
@@ -72,6 +73,7 @@ A cada 5 minutos aparece uma linha `[memoria]` com a memória livre, o maior blo
 | `kTimezone` | Fuso horário de reserva |
 | `kCoins`, `kCryptoCurrency` | Moedas da tela Cripto |
 | `kStocks` | Ativos da tela Bolsa (ações da B3 terminam em `.SA`) |
+| `kCommodities` | Produtos da tela Agro (cadeia e indicador do IMEA) |
 | `kNewsFeedUrl`, `kNewsSource` | Feed RSS de notícias |
 | `kYoutubeChannelId` | Canal do YouTube; **vazio desativa a tela** |
 | `kWorldCities` | Cidades da tela de fusos |
@@ -128,6 +130,7 @@ A cada envio ao GitHub, o fluxo `.github/workflows/build.yml` compila o firmware
 - As conexões HTTPS não validam o certificado do servidor (dados públicos, somente leitura).
 - Com a detecção de local ligada, o fuso é refeito a cada 24 h: a troca de horário de verão pode levar até um dia para aparecer.
 - Cada resposta é lida até 96 KB: nos feeds grandes (o do g1 tem ~460 KB) só o começo é usado, o que cobre as manchetes exibidas.
+- A API do IMEA devolve todo o histórico de cada cadeia (~3 MB nas três): a resposta é lida em pedaços, guardando só o preço disponível mais recente, e a consulta é feita a cada 2 h. O IMEA publica uma vez por dia útil; a data aparece no canto da tela. A API não é documentada e pode mudar.
 - A PTAX só é publicada em dias úteis; fora do pregão a tela mostra o último boletim.
 - A tela do YouTube mostra os vídeos recentes do canal; reproduzir vídeo não é viável neste hardware.
 - Emojis em títulos são omitidos (a fonte cobre o alfabeto latino com acentos).

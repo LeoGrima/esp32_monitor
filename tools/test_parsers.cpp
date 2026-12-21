@@ -1,8 +1,9 @@
 // Testa os parsers no PC com respostas de exemplo (ou reais, salvas em arquivo).
-// Uso: test_parsers [pasta com weather.json, ptax.json, crypto.json, stock.json, news.xml, video.xml]
+// Uso: test_parsers [pasta com weather.json, ptax.json, crypto.json, stock.json, news.xml, video.xml, imea.json]
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <sstream>
@@ -48,6 +49,20 @@ constexpr char kVideo[] = R"(<feed><title>Canal de Exemplo</title>
 <entry><id>yt:video:abc123DEF45</id><yt:videoId>abc123DEF45</yt:videoId><title>Primeiro &amp; único</title>
 <published>2026-11-17T15:00:12+00:00</published></entry>
 <entry><yt:videoId>zzz999</yt:videoId><title>Segundo</title><published>1970-01-02T00:00:00+00:00</published></entry></feed>)";
+
+// Cotações do IMEA: outro indicador, publicação antiga, texto com chaves e aspas, estado e cidades
+constexpr char kImea[] = R"([{"Localidade":"Mato Grosso","Valor":9802.02,"Variacao":-0.11,"IndicadorFinalId":"783",)"
+    R"("DataPublicacao":"2026-12-18 00:00:00","TipoLocalidadeId":"1","UnidadeSigla":"R$/ha"},)"
+    R"({"Localidade":"Mato Grosso","Valor":130.0,"Variacao":1.0,"IndicadorFinalId":"708192508838936580",)"
+    R"("DataPublicacao":"2026-12-17 00:00:00","TipoLocalidadeId":"1","UnidadeSigla":"R$/sc"},)"
+    R"({"Localidade":"Sorriso {\"MT\"}","Valor":135.25,"Variacao":-0.26,"IndicadorFinalId":"708192508838936580",)"
+    R"("DataPublicacao":"2026-12-18 00:00:00","TipoLocalidadeId":"3","UnidadeSigla":"R$/sc"},)"
+    R"({"Localidade":"Mato Grosso","Valor":136.25,"Variacao":-0.23,"IndicadorFinalId":"708192508838936580",)"
+    R"("DataPublicacao":"2026-12-18 00:00:00","TipoLocalidadeId":"1","UnidadeSigla":"R$/sc"},)"
+    R"({"Localidade":"Rondonópolis","Valor":143.0,"Variacao":-0.14,"IndicadorFinalId":"708192508838936580",)"
+    R"("DataPublicacao":"2026-12-18 00:00:00","TipoLocalidadeId":"3","UnidadeSigla":"R$/sc"},)"
+    R"({"Localidade":"Sinop","Valor":120.0,"Variacao":0,"IndicadorFinalId":"708192508838936580",)"
+    R"("DataPublicacao":"2026-12-16 00:00:00","TipoLocalidadeId":"3","UnidadeSigla":"R$/sc"}])";
 
 }  // namespace
 
@@ -111,6 +126,27 @@ int main(int argc, char** argv) {
     assert(videoCount == 2 && strcmp(channel, "Canal de Exemplo") == 0 && videos[1].publishedAt == 86400);
     assert(strcmp(videos[0].title, "Primeiro & único") == 0 && videos[0].publishedAt == 1794927612);
   }
+  // IMEA: o JSON chega em pedaços pequenos, como pela rede
+  CommodityQuote soy;
+  soy.name = "Soja";
+  uint16_t objects = 0;
+  parsers::JsonObjectStream imeaStream([&](const char* object) {
+    ++objects;
+    parsers::addImeaQuote(object, "708192508838936580", soy);
+  });
+  const std::string imea = load(dir, "imea.json", kImea);
+  for (size_t offset = 0; offset < imea.size(); offset += 7) {
+    imeaStream.feed(imea.data() + offset, std::min<size_t>(7, imea.size() - offset));
+  }
+  assert(soy.valid);
+  printf("IMEA: %u linhas; %s %.2f %s (%+.2f%%), cidades %.2f a %.2f, publicado %s\n", objects, soy.name, soy.price,
+         soy.unit, soy.pctChange, soy.minPrice, soy.maxPrice, soy.date);
+  if (samples) {
+    assert(objects == 6 && near(soy.price, 136.25f) && near(soy.pctChange, -0.23f));
+    assert(near(soy.minPrice, 135.25f) && near(soy.maxPrice, 143.0f));
+    assert(strcmp(soy.date, "2026-12-18") == 0 && strcmp(soy.unit, "R$/sc") == 0 && strcmp(soy.name, "Soja") == 0);
+  }
+
   // Fusos: horário de verão dos EUA (08/03 a 01/11/2026) e da Europa (29/03 a 25/10/2026)
   const CityZone newYork = {"Nova York", -300, DstRule::UnitedStates};
   const CityZone lisbon = {"Lisboa", 0, DstRule::Europe};

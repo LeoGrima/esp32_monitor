@@ -12,6 +12,7 @@ void drawScreen(LovyanGFX& gfx, Screen screen, const DashboardState& state) {
     case Screen::Currency: drawCurrencyScreen(gfx, state.currency); break;
     case Screen::Crypto:   drawCryptoScreen(gfx, state.crypto); break;
     case Screen::Stocks:   drawStocksScreen(gfx, state.stocks); break;
+    case Screen::Commodities: drawCommoditiesScreen(gfx, state.commodities); break;
     case Screen::News:     drawNewsScreen(gfx, state.news, state.newsSource); break;
     case Screen::Battery:  drawBatteryScreen(gfx, state.battery); break;
     case Screen::Video:    drawVideoScreen(gfx, state.video, state.nowEpoch); break;
