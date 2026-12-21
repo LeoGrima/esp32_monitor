@@ -11,14 +11,17 @@ namespace config {
 constexpr ui::Screen kScreens[] = {
     ui::Screen::Clock, ui::Screen::WorldClock, ui::Screen::Weather, ui::Screen::Currency,   ui::Screen::Crypto, ui::Screen::Stocks,
     ui::Screen::Commodities, ui::Screen::News,  ui::Screen::Battery};
-constexpr uint32_t kScreenRotationSeconds = 40;  // 0 = troca apenas pelo toque
+constexpr uint32_t kScreenRotationSeconds = 30;  // padrão; 0 = troca apenas pelo toque
 
-// Telas que ficam mais (ou menos) tempo que o padrão acima
+// Tempo de cada tela; as que não estiverem aqui usam o padrão acima
 struct ScreenDuration {
   ui::Screen screen;
   uint32_t seconds;
 };
-constexpr ScreenDuration kScreenDurations[] = {{ui::Screen::Commodities, 45}, {ui::Screen::News, 20}};
+constexpr ScreenDuration kScreenDurations[] = {
+    {ui::Screen::Clock, 30},    {ui::Screen::WorldClock, 20}, {ui::Screen::Weather, 30},
+    {ui::Screen::Currency, 40}, {ui::Screen::Crypto, 30},     {ui::Screen::Stocks, 40},
+    {ui::Screen::Commodities, 45}, {ui::Screen::News, 30},    {ui::Screen::Battery, 20}};
 
 // Tela
 constexpr uint8_t kDisplayRotation = 1;  // paisagem: 1 ou 3 (invertida)

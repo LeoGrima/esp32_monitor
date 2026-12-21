@@ -34,7 +34,7 @@ Para trocar de rede depois, segure o botão **BOOT** por 2 segundos.
 
 Se a porta não aparecer, entre em modo de gravação: segure **BOOT**, pressione e solte **RESET**, solte **BOOT**.
 
-**Navegação:** as telas trocam sozinhas a cada 40 s (a Agro MT fica 45 s e a de Notícias, 20 s). Toque no terço esquerdo para voltar; no restante da tela (ou um toque curto no botão BOOT) para avançar. Por padrão, entre 22h e 7h o brilho é reduzido.
+**Navegação:** as telas trocam sozinhas, cada uma com o seu tempo: Relógio 30 s, Fusos 20 s, Clima 30 s, Dólar 40 s, Cripto 30 s, Bolsa 40 s, Agro MT 45 s, Notícias 30 s e Bateria 20 s. Toque no terço esquerdo para voltar; no restante da tela (ou um toque curto no botão BOOT) para avançar. Por padrão, entre 22h e 7h o brilho é reduzido.
 
 ### Atualização pelo Wi-Fi (OTA)
 
@@ -63,8 +63,8 @@ A cada 5 minutos aparece uma linha `[memoria]` com a memória livre, o maior blo
 | Constante | Função |
 |---|---|
 | `kScreens` | Telas exibidas e a ordem |
-| `kScreenRotationSeconds` | Tempo por tela (`0` = só pelo toque) |
-| `kScreenDurations` | Telas com tempo próprio (Agro MT: 45 s; Notícias: 20 s) |
+| `kScreenRotationSeconds` | Tempo padrão por tela (`0` = só pelo toque) |
+| `kScreenDurations` | Tempo de cada tela |
 | `kDisplayRotation`, `kBrightness` | Orientação (1 ou 3) e brilho |
 | `kNightBrightness`, `kNightStartHour`, `kNightEndHour` | Brilho noturno e o horário em que vale (`kNightBrightness = kBrightness` desativa) |
 | `kOtaHostname` | Nome da placa na rede para a atualização pelo Wi-Fi (`<nome>.local`) |
